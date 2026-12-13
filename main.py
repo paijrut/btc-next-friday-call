@@ -22,12 +22,23 @@ CALL = (
 )
 
 
+def _validate(text: str) -> str:
+    """Hold the line to the gate's rule: 1 to 160 characters, not only space.
+
+    The gate silently drops an entry that misses this, so the program refuses
+    to write a line it would fail on rather than send one that is never judged.
+    """
+    if not 1 <= len(text) <= 160 or not text.strip():
+        raise ValueError("entry line must be 1-160 characters and not only white space: {!r}".format(text))
+    return text
+
+
 def write_call(out_dir: str) -> str:
     """Write the entry line into out_dir/entry.txt and return its path."""
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(CALL + "\n")
+        handle.write(_validate(CALL) + "\n")
     # The collector reads the file as another user: 0600 fails collection.
     os.chmod(path, 0o644)
     return path
